@@ -17,6 +17,20 @@ public enum Formatters {
         "\(byteCount(bytesPerSecond))/s"
     }
 
+    public static func compactRate(_ bytesPerSecond: Double) -> String {
+        let units = ["B", "K", "M", "G"]
+        var amount = max(bytesPerSecond, 0)
+        var unit = 0
+        while amount >= 1024, unit < units.count - 1 {
+            amount /= 1024
+            unit += 1
+        }
+        if unit == 0 {
+            return String(format: "%.0fB/s", amount)
+        }
+        return String(format: amount >= 10 ? "%.0f%@/s" : "%.1f%@/s", amount, units[unit])
+    }
+
     public static func tokens(_ value: Int64) -> String {
         let number = Double(value)
         if number >= 1_000_000_000 {

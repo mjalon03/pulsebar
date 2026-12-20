@@ -26,11 +26,8 @@ struct SettingsView: View {
             }
 
             Section("OpenAI API") {
-                SecureField(KeychainStore.get(.openAIAdminKey).isEmpty ? "Admin API key" : "Admin API key saved — paste to replace", text: $openAIKey)
-                TextField("Credit balance on the Billing page, USD", text: $creditText)
-                Text("OpenAI reports usage and spend with an Admin key. It does not report remaining credit, so the balance you enter is the starting point for the estimate.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                SecureField(KeychainStore.get(.openAIAdminKey).isEmpty ? "Admin API key" : "Admin API key saved", text: $openAIKey)
+                TextField("Billing balance, USD", text: $creditText)
             }
 
             Section("DeepSeek API") {
@@ -40,15 +37,9 @@ struct SettingsView: View {
             Section("Grok API") {
                 SecureField(KeychainStore.get(.grokManagementKey).isEmpty ? "Management key" : "Management key saved — paste to replace", text: $grokKey)
                 TextField("Team ID", text: $draft.grokTeamID)
-                Text("The Grok plan limit is read from the grok CLI when it is installed and signed in. API prepaid balance needs a Management key.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
 
             Section("SSH servers") {
-                Text("Hosts come from ~/.ssh/config. Monitoring uses key-based login and does not ask for a password.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 if draft.sshHosts.isEmpty {
                     Text("No hosts found.")
                         .foregroundStyle(.secondary)

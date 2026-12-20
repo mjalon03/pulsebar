@@ -32,7 +32,7 @@ final class StatusItemController: NSObject {
 
     private func configurePopover() {
         popover.behavior = .transient
-        popover.contentSize = NSSize(width: 380, height: 560)
+        popover.contentSize = NSSize(width: 400, height: 540)
         popover.contentViewController = NSHostingController(
             rootView: DashboardView(model: model, openSettings: { [weak self] in
                 self?.showSettings()

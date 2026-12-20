@@ -1,6 +1,6 @@
 # PulseBar
 
-PulseBar is a macOS menu bar monitor in the spirit of RunCat. A small runner speeds up with CPU load. Click it for CPU, memory, network, disks, AI usage, and SSH servers.
+PulseBar is a macOS menu bar monitor in the spirit of RunCat. A small runner speeds up with CPU load. Click it for a compact dashboard of CPU, memory, network, disks, AI usage, and SSH servers.
 
 ## What it tracks
 
