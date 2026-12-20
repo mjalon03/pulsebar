@@ -15,10 +15,12 @@ final class MonitorModel: ObservableObject {
     @Published var settings: AppSettings
     @Published var lastRefresh: Date?
     @Published var isRefreshingRemote = false
+    @Published var runners: [ImportedRunner] = []
 
     private let sampler = SystemSampler()
     private let settingsStore = SettingsStore()
     private let history = BalanceHistory()
+    let runnerLibrary = RunnerLibrary()
     private var systemTimer: Timer?
     private var remoteTimer: Timer?
     private var diskTick = 0
@@ -29,6 +31,7 @@ final class MonitorModel: ObservableObject {
         settings = loaded
         settingsStore.save(loaded)
         providers = placeholderProviders()
+        runners = runnerLibrary.list()
     }
 
     func start() {
@@ -116,6 +119,29 @@ final class MonitorModel: ObservableObject {
     func rediscoverSSHHosts() {
         let merged = settingsStore.mergedWithDiscoveredHosts(settings, discovered: SSHConfig.loadHosts())
         saveSettings(merged)
+    }
+
+    func importRunner(from url: URL) throws -> ImportedRunner {
+        let runner = try runnerLibrary.importItem(at: url)
+        runners = runnerLibrary.list()
+        var next = settings
+        next.selectedRunnerID = runner.id
+        saveSettings(next)
+        return runner
+    }
+
+    func selectRunner(_ id: String) {
+        var next = settings
+        next.selectedRunnerID = id
+        saveSettings(next)
+    }
+
+    func removeRunner(_ id: String) {
+        runnerLibrary.remove(id: id)
+        runners = runnerLibrary.list()
+        if settings.selectedRunnerID == id {
+            selectRunner("")
+        }
     }
 
     private func applyLaunchAtLogin(_ enabled: Bool) {

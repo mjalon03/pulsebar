@@ -238,6 +238,7 @@ public struct AppSettings: Sendable, Equatable, Codable {
     public var openaiCreditUSD: Double?
     public var openaiCreditRecordedAt: Date?
     public var sshHosts: [SSHHost]
+    public var selectedRunnerID: String
 
     public init(
         showCPUPercent: Bool = true,
@@ -245,7 +246,8 @@ public struct AppSettings: Sendable, Equatable, Codable {
         grokTeamID: String = "",
         openaiCreditUSD: Double? = nil,
         openaiCreditRecordedAt: Date? = nil,
-        sshHosts: [SSHHost] = []
+        sshHosts: [SSHHost] = [],
+        selectedRunnerID: String = ""
     ) {
         self.showCPUPercent = showCPUPercent
         self.launchAtLogin = launchAtLogin
@@ -253,6 +255,18 @@ public struct AppSettings: Sendable, Equatable, Codable {
         self.openaiCreditUSD = openaiCreditUSD
         self.openaiCreditRecordedAt = openaiCreditRecordedAt
         self.sshHosts = sshHosts
+        self.selectedRunnerID = selectedRunnerID
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        showCPUPercent = try container.decodeIfPresent(Bool.self, forKey: .showCPUPercent) ?? true
+        launchAtLogin = try container.decodeIfPresent(Bool.self, forKey: .launchAtLogin) ?? false
+        grokTeamID = try container.decodeIfPresent(String.self, forKey: .grokTeamID) ?? ""
+        openaiCreditUSD = try container.decodeIfPresent(Double.self, forKey: .openaiCreditUSD)
+        openaiCreditRecordedAt = try container.decodeIfPresent(Date.self, forKey: .openaiCreditRecordedAt)
+        sshHosts = try container.decodeIfPresent([SSHHost].self, forKey: .sshHosts) ?? []
+        selectedRunnerID = try container.decodeIfPresent(String.self, forKey: .selectedRunnerID) ?? ""
     }
 }
 

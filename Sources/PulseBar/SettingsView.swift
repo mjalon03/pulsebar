@@ -1,5 +1,7 @@
+import AppKit
 import SwiftUI
 import PulseBarCore
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @ObservedObject var model: MonitorModel
@@ -23,6 +25,30 @@ struct SettingsView: View {
             Section("Menu bar") {
                 Toggle("Show CPU percent beside the runner", isOn: $draft.showCPUPercent)
                 Toggle("Open PulseBar at login", isOn: $draft.launchAtLogin)
+                Picker("Runner", selection: $draft.selectedRunnerID) {
+                    Text("PulseBar cat").tag("")
+                    ForEach(model.runners) { runner in
+                        Text(runner.name).tag(runner.id)
+                    }
+                }
+                .onChange(of: draft.selectedRunnerID) { _, newValue in
+                    model.selectRunner(newValue)
+                }
+                Button("Import RunCat runner…") { importRunner() }
+                if let selected = model.runners.first(where: { $0.id == draft.selectedRunnerID }) {
+                    HStack {
+                        Text(selected.author.isEmpty ? "\(selected.frameCount) frames" : "\(selected.author) · \(selected.frameCount) frames")
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Remove") {
+                            model.removeRunner(selected.id)
+                            draft.selectedRunnerID = ""
+                        }
+                    }
+                }
+                if !savedMessage.isEmpty, savedMessage != "Saved" {
+                    Text(savedMessage).foregroundStyle(.secondary)
+                }
             }
 
             Section("OpenAI API") {
@@ -92,6 +118,35 @@ struct SettingsView: View {
             deepSeekKey = ""
             grokKey = ""
             savedMessage = "Saved"
+        } catch {
+            savedMessage = error.localizedDescription
+        }
+    }
+
+    private func importRunner() {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = true
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = true
+        panel.allowedContentTypes = [.zip, .png, .folder]
+        panel.message = "Choose a RunCat runner zip, or PNG frames that are 36 px tall."
+        guard panel.runModal() == .OK, let url = panel.urls.first else { return }
+        do {
+            let runner: ImportedRunner
+            if panel.urls.count > 1, panel.urls.allSatisfy({ $0.pathExtension.lowercased() == "png" }) {
+                runner = try model.runnerLibrary.importFrames(
+                    panel.urls,
+                    name: "Imported runner",
+                    author: "",
+                    isTemplate: true
+                )
+                model.runners = model.runnerLibrary.list()
+                model.selectRunner(runner.id)
+            } else {
+                runner = try model.importRunner(from: url)
+            }
+            draft.selectedRunnerID = runner.id
+            savedMessage = "Imported \(runner.name)"
         } catch {
             savedMessage = error.localizedDescription
         }

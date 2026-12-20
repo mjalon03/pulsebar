@@ -10,6 +10,8 @@ final class StatusItemController: NSObject {
     private var animationTimer: Timer?
     private var frameIndex = 0
     private var settingsWindow: NSWindow?
+    private var loadedRunnerID = ""
+    private var runnerFrames: [NSImage] = []
 
     init(model: MonitorModel) {
         self.model = model
@@ -58,9 +60,34 @@ final class StatusItemController: NSObject {
             return
         }
         lastFrameAt = Date()
-        frameIndex = (frameIndex + 1) % 4
-        statusItem.button?.image = RunnerArt.frame(frameIndex)
+        let frames = currentFrames()
+        frameIndex = (frameIndex + 1) % max(frames.count, 1)
+        statusItem.button?.image = frames[frameIndex]
         updateTitle()
+    }
+
+    private func currentFrames() -> [NSImage] {
+        let selected = model.settings.selectedRunnerID
+        if selected != loadedRunnerID {
+            loadedRunnerID = selected
+            frameIndex = 0
+            runnerFrames = loadRunnerFrames(id: selected)
+        }
+        if runnerFrames.isEmpty {
+            return (0 ..< 4).map(RunnerArt.frame)
+        }
+        return runnerFrames
+    }
+
+    private func loadRunnerFrames(id: String) -> [NSImage] {
+        guard !id.isEmpty, let runner = model.runnerLibrary.runner(id: id) else { return [] }
+        let urls = model.runnerLibrary.frameURLs(for: id)
+        return urls.compactMap { url in
+            guard let image = NSImage(contentsOf: url) else { return nil }
+            image.size = runner.pointSize
+            image.isTemplate = runner.isTemplate
+            return image
+        }
     }
 
     private func updateTitle() {

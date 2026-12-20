@@ -2,6 +2,8 @@
 
 PulseBar is a macOS menu bar monitor in the spirit of RunCat. A small runner speeds up with CPU load. Click it for a compact dashboard of CPU, memory, network, disks, AI usage, and SSH servers.
 
+The menu bar character can be the built-in PulseBar cat, or a RunCat runner. RunCat characters are PNG keyframes: each frame is 36 px tall and 10 to 100 px wide, with a transparent background. Runner Gallery packs those frames in a zip with `metadata.json`. Import a zip, a folder of frames, or the PNG files in Settings. Monochrome runners follow the menu bar color. Color runners keep their original colors.
+
 ## What it tracks
 
 - **This Mac:** CPU, memory, swap, network download and upload.
