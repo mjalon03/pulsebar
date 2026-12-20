@@ -9,17 +9,20 @@ public enum CodexUsageReader {
     }
 
     public static func read(home: URL = codexHome(), now: Date = Date()) -> ProviderUsage {
+        if let live = CodexAppServer.readLive(now: now) {
+            return live
+        }
+
         let sessions = home.appendingPathComponent("sessions")
         guard FileManager.default.fileExists(atPath: sessions.path) else {
+            let installed = CommandRunner.findExecutable("codex") != nil
             return ProviderUsage(
                 id: "chatgpt",
                 title: "ChatGPT",
                 status: .missingSetup,
-                headline: "No Codex sessions on this Mac",
+                headline: installed ? "Codex limits are not available yet" : "Codex CLI not found",
                 lines: [
-                    "ChatGPT plan usage is shared with Codex.",
-                    "OpenAI does not publish a ChatGPT usage API.",
-                    "After Codex runs here, the latest 5-hour and weekly limits appear.",
+                    installed ? "Run codex login, then refresh." : "Install Codex, then codex login.",
                 ]
             )
         }
@@ -51,8 +54,7 @@ public enum CodexUsageReader {
         }
 
         var lines = [
-            "From the last Codex session on this Mac, \(Formatters.relativeAge(snapshot.capturedAt, now: now)).",
-            "ChatGPT web use is included in the same allowance only after Codex has seen the updated limits.",
+            "Live Codex read failed, so this is the last session snapshot, \(Formatters.relativeAge(snapshot.capturedAt, now: now)).",
         ]
         if let plan = snapshot.plan, !plan.isEmpty {
             lines.insert("Plan: \(plan)", at: 0)

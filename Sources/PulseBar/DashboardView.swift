@@ -311,7 +311,7 @@ private struct AITileModel {
         if provider.status == .missingSetup {
             value = "—"
             caption = "Setup"
-            detail = "Add in Settings"
+            detail = provider.lines.first ?? provider.headline
             valueColor = .secondary
             return
         }

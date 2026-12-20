@@ -51,6 +51,13 @@ struct SettingsView: View {
                 }
             }
 
+            Section("Subscriptions") {
+                subscriptionRow(id: "chatgpt", command: "codex login")
+                subscriptionRow(id: "antigravity", command: "agy login")
+                subscriptionRow(id: "grok-plan", command: "grok login")
+                Button("Refresh usage") { model.refreshRemote() }
+            }
+
             Section("OpenAI API") {
                 SecureField(KeychainStore.get(.openAIAdminKey).isEmpty ? "Admin API key" : "Admin API key saved", text: $openAIKey)
                 TextField("Billing balance, USD", text: $creditText)
@@ -120,6 +127,22 @@ struct SettingsView: View {
             savedMessage = "Saved"
         } catch {
             savedMessage = error.localizedDescription
+        }
+    }
+
+    private func subscriptionRow(id: String, command: String) -> some View {
+        let provider = model.providers.first { $0.id == id }
+        return HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(provider?.title ?? id)
+                Text(provider?.headline ?? "Checking…")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text(command)
+                .font(.caption.monospaced())
+                .foregroundStyle(.secondary)
         }
     }
 

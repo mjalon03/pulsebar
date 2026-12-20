@@ -39,7 +39,7 @@ func dumpSnapshot() {
             creditRecordedAt: settings.openaiCreditRecordedAt
         ),
         DeepSeekUsageClient.read(apiKey: KeychainStore.get(.deepSeekAPIKey), history: history),
-        GrokCLIUsageReader.read() ?? ProviderUsage(id: "grok-plan", title: "Grok plan", status: .missingSetup, headline: "Grok CLI not found"),
+        GrokCLIUsageReader.read() ?? ProviderUsage(id: "grok-plan", title: "Grok plan", status: .missingSetup, headline: "Grok CLI not found", lines: ["Install grok, then grok login."]),
         GrokAPIUsageClient.read(managementKey: KeychainStore.get(.grokManagementKey), teamID: settings.grokTeamID),
     ]
     for provider in providers {

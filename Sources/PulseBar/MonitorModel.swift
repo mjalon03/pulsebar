@@ -91,7 +91,7 @@ final class MonitorModel: ObservableObject {
                         title: "Grok plan",
                         status: .missingSetup,
                         headline: "Grok CLI not found",
-                        lines: ["Install grok and run grok login, then grok usage --json can report the plan limit."]
+                        lines: ["Install grok, then grok login."]
                     )
                 )
             }

@@ -94,6 +94,61 @@ import Testing
     #expect(usage.headline.contains("44%"))
 }
 
+@Test func codexAppServerReadsAccountLimitsAndSkipsNamedBucket() {
+    let result: [String: Any] = [
+        "rateLimits": [
+            "limitId": "codex",
+            "limitName": NSNull(),
+            "primary": ["usedPercent": 40, "windowDurationMins": 300, "resetsAt": 1_893_456_000],
+            "secondary": ["usedPercent": 10, "windowDurationMins": 10_080, "resetsAt": 1_893_456_000],
+            "planType": "plus",
+        ],
+        "rateLimitsByLimitId": [
+            "codex": [
+                "limitId": "codex",
+                "limitName": NSNull(),
+                "primary": ["usedPercent": 40, "windowDurationMins": 300, "resetsAt": 1_893_456_000],
+                "secondary": ["usedPercent": 10, "windowDurationMins": 10_080, "resetsAt": 1_893_456_000],
+                "planType": "plus",
+            ],
+            "codex_spark": [
+                "limitId": "codex_spark",
+                "limitName": "Spark",
+                "primary": ["usedPercent": 90, "windowDurationMins": 300, "resetsAt": 1_893_456_000],
+            ],
+        ],
+    ]
+    let usage = CodexAppServer.parse(result: result, now: Date(timeIntervalSince1970: 1_800_000_000))
+    #expect(usage?.status == .ready)
+    #expect(usage?.windows.count == 2)
+    #expect(usage?.windows.first?.remainingPercent == 60)
+    #expect(usage?.lines.contains("Plan: plus") == true)
+}
+
+@Test func antigravitySignInAndAPIKeyMessagesNeedSetup() {
+    let signedOut = AntigravityUsageReader.parse(
+        jsonText: #"{"status":"ERROR","error":"Please sign in to view account usage."}"#,
+        now: Date()
+    )
+    #expect(signedOut.status == .missingSetup)
+
+    let apiKey = AntigravityUsageReader.antigravitySetupMessage(
+        "/usage failed: not available with a Gemini API key; see https://aistudio.google.com/usage"
+    )
+    #expect(apiKey?.status == .missingSetup)
+}
+
+@Test func grokSignedOutTextIsDetectedAndNullPeriodStillParses() {
+    #expect(GrokCLIUsageReader.isSignedOut("Error: Not signed in. Run grok login."))
+    let usage = GrokCLIUsageReader.parse(
+        jsonText: #"{"status":"ok","plan":"Free","period":null,"usedPercent":0,"resetsAt":"2026-12-28T00:55:02Z"}"#,
+        now: Date(timeIntervalSince1970: 1_798_000_000)
+    )
+    #expect(usage.status == .ready)
+    #expect(usage.windows.first?.remainingPercent == 100)
+    #expect(usage.headline.contains("plan"))
+}
+
 @Test func grokPlanParserReadsUsedPercent() {
     let json = """
     {"status":"ok","plan":"Super","period":"weekly","usedPercent":68.31,"resetsAt":"2026-12-28T01:56:22Z","payAsYouGo":{"mode":"unlimited","usedCents":0}}

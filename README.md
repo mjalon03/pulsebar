@@ -8,11 +8,11 @@ The menu bar character can be the built-in PulseBar cat, or a RunCat runner. Run
 
 - **This Mac:** CPU, memory, swap, network download and upload.
 - **Disks:** the internal disk, plus external or removable volumes when they are mounted.
-- **ChatGPT:** the shared ChatGPT and Codex allowance, read from the latest Codex session files in `~/.codex/sessions`. OpenAI does not publish a ChatGPT usage API, so this updates after Codex has run on this Mac.
-- **Antigravity:** quota from `agy usage --json` when the Antigravity CLI is installed and signed in.
+- **ChatGPT:** the shared ChatGPT and Codex allowance. PulseBar asks the signed-in Codex CLI for live limits with `codex app-server` and `account/rateLimits/read`. If that live read fails, it falls back to the last rate-limit snapshot in `~/.codex/sessions`.
+- **Antigravity:** quota from `agy usage --json` after `agy login --status` confirms a Google sign-in. A Gemini API key does not expose plan quota.
 - **OpenAI API:** token usage and spend from the organization Usage and Costs APIs. Those calls need an Admin API key. OpenAI has no remaining-credit endpoint, so Settings accepts the balance from the Billing page and estimates what is left from spend after that time.
 - **DeepSeek API:** remaining balance from `GET /user/balance`. Spend is the drop in that balance.
-- **Grok:** plan limit from `grok usage --json` when the Grok CLI is signed in, and prepaid API balance plus token usage from the xAI Management API.
+- **Grok:** plan limit from `grok usage --json` after `grok login`. PulseBar does not read the Grok login token or call the private billing proxy. Prepaid API balance still uses the xAI Management API.
 - **SSH servers:** hosts from `~/.ssh/config`. Turn a host on in Settings. PulseBar connects with your SSH keys and reads CPU, memory, load, network, and disks. Password prompts are disabled.
 
 Secrets stay in the macOS keychain.
@@ -36,11 +36,12 @@ swift run PulseBar --dump
 
 Open Settings from the dashboard or by right-clicking the menu bar item.
 
-1. Paste an OpenAI Admin API key if you want API token usage.
-2. Enter the current OpenAI credit balance if you want a remaining-credit estimate.
-3. Paste a DeepSeek API key for the remaining balance.
-4. For Grok API billing, paste a Management key and the team ID from the xAI console.
-5. Turn on the SSH hosts you want to watch.
+1. Sign in to the subscription CLIs on this Mac: `codex login`, `agy login`, and `grok login`. Settings shows whether each one is connected.
+2. Paste an OpenAI Admin API key if you want API token usage.
+3. Enter the current OpenAI credit balance if you want a remaining-credit estimate.
+4. Paste a DeepSeek API key for the remaining balance.
+5. For Grok API billing, paste a Management key and the team ID from the xAI console.
+6. Turn on the SSH hosts you want to watch.
 
 Launch at login works from `dist/PulseBar.app`.
 
@@ -48,5 +49,6 @@ Launch at login works from `dist/PulseBar.app`.
 
 - The app is not sandboxed, because it reads local CLI state, SSH config, and mounted volumes.
 - SSH checks use `BatchMode`, so a host that needs a password or a key passphrase typed at a prompt shows as unreachable.
-- ChatGPT numbers are the last limits Codex recorded. They can lag behind chats that happened only on the web or on another machine.
+- ChatGPT limits are live when Codex is signed in with that ChatGPT account. The session-file fallback can lag behind chats that happened only on the web or on another machine.
 - Antigravity quota needs `agy` 1.5.22 or later. Signing in with a Gemini API key does not expose `agy usage`.
+- Grok plan usage comes from the signed-in Grok CLI. PulseBar does not reuse `~/.grok/auth.json`.

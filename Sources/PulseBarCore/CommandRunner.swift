@@ -18,6 +18,8 @@ public enum CommandRunner {
             "\(home)/.local/bin",
             "\(home)/.gemini/bin",
             "\(home)/.grok/bin",
+            "\(home)/.codex/bin",
+            "\(home)/.antigravity/bin",
             "\(home)/bin",
             "/usr/bin",
             "/bin",
